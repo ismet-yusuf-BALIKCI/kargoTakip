@@ -35,9 +35,9 @@
 
         <dl>
             <dt>Ağırlık</dt>
-            <dd id="agirlik" th:text="|*{agirlikKg} kg|"></dd>
+            <dd id="agirlik" th:text="|*{#strings.replace(agirlikKg.stripTrailingZeros().toPlainString(), '.', ',')} kg|"></dd>
             <dt>Mesafe</dt>
-            <dd id="mesafe" th:text="|*{mesafeKm} km|"></dd>
+            <dd id="mesafe" th:text="|*{#strings.replace(mesafeKm.stripTrailingZeros().toPlainString(), '.', ',')} km|"></dd>
             <dt>Teslimat hızı</dt>
             <dd id="teslimat" th:text="*{teslimatTipi.name() == 'HIZLI'} ? 'Hızlı' : 'Standart'"></dd>
             <dt>Ücret</dt>
