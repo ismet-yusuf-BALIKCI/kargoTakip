@@ -14,3 +14,7 @@
 | GR-10 | Yalnızca HAZIRLANIYOR durumundaki gönderi iptal edilebilir. |
 | GR-11 | Teslim edilmiş gönderi iptal edilemez. |
 | GR-12 | Geçersiz durum geçişleri engellenir. |
+| GR-13 | Her gönderiye benzersiz bir takip kodu verilir. |
+| GR-14 | Gönderi takip koduyla sorgulanabilir. |
+| GR-15 | Bulunamayan takip kodu için hata döndürülür. |
+| GR-16 | Ağırlık ve mesafe en çok iki ondalık basamak içerebilir. |
