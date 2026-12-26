@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KargoTakip</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h1>KargoTakip</h1>
+    <p>Kargo ücretini hesaplayın, gönderinizi takip edin.</p>
+</header>
+
+<main class="izgara">
+    <section class="kart">
+        <h2>Yeni gönderi</h2>
+        <p id="hata" class="hata" th:if="${hata}" th:text="${hata}"></p>
+
+        <form th:action="@{/gonderiler}" th:object="${istek}" method="post" novalidate>
+            <label for="agirlikKg">Ağırlık (kg)</label>
+            <input type="number" step="0.01" min="0.01" max="30" th:field="*{agirlikKg}">
+            <small>En çok 30 kg</small>
+            <p class="hata" th:if="${#fields.hasErrors('agirlikKg')}" th:errors="*{agirlikKg}"></p>
+
+            <label for="mesafeKm">Mesafe (km)</label>
+            <input type="number" step="0.01" min="0.01" th:field="*{mesafeKm}">
+            <p class="hata" th:if="${#fields.hasErrors('mesafeKm')}" th:errors="*{mesafeKm}"></p>
+
+            <label for="teslimatTipi">Teslimat hızı</label>
+            <select th:field="*{teslimatTipi}">
+                <option value="STANDART">Standart</option>
+                <option value="HIZLI">Hızlı (%25 ek ücret)</option>
+            </select>
+
+            <button id="olustur-btn" type="submit">Ücreti hesapla ve gönderi oluştur</button>
+        </form>
+    </section>
+
+    <section class="kart">
+        <h2>Gönderi sorgula</h2>
+        <p id="sorgu-hatasi" class="hata" th:if="${sorguHatasi}" th:text="${sorguHatasi}"></p>
+
+        <form th:action="@{/sorgula}" method="get">
+            <label for="sorgu-takipKodu">Takip kodu</label>
+            <input type="text" id="sorgu-takipKodu" name="takipKodu" placeholder="KT-XXXXXXXX" autocomplete="off">
+            <button id="sorgula-btn" type="submit">Sorgula</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

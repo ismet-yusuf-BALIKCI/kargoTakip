@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gönderi Detayı - KargoTakip</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h1>KargoTakip</h1>
+</header>
+
+<main th:object="${gonderi}">
+    <section class="kart">
+        <p class="basari" th:if="${yeni}">Gönderiniz oluşturuldu. Takip kodunuzu saklayın.</p>
+        <h2>Takip kodu: <span id="takip-kodu" th:text="*{takipKodu}"></span></h2>
+
+        <p>Durum:
+            <strong id="durum" th:switch="*{durum.name()}">
+                <span th:case="'HAZIRLANIYOR'">Hazırlanıyor</span>
+                <span th:case="'KARGODA'">Kargoda</span>
+                <span th:case="'TESLIM_EDILDI'">Teslim Edildi</span>
+                <span th:case="'IPTAL'">İptal Edildi</span>
+            </strong>
+        </p>
+
+        <!-- İptal edilmemiş gönderide tamamlanan adımlar renklendirilir -->
+        <ol class="adimlar" th:if="*{durum.name() != 'IPTAL'}">
+            <li class="tamam">Hazırlanıyor</li>
+            <li th:classappend="*{durum.ordinal() >= 1} ? 'tamam'">Kargoda</li>
+            <li th:classappend="*{durum.ordinal() >= 2} ? 'tamam'">Teslim Edildi</li>
+        </ol>
+        <p class="hata" th:if="*{durum.name() == 'IPTAL'}">Bu gönderi iptal edildi.</p>
+
+        <dl>
+            <dt>Ağırlık</dt>
+            <dd id="agirlik" th:text="|*{agirlikKg} kg|"></dd>
+            <dt>Mesafe</dt>
+            <dd id="mesafe" th:text="|*{mesafeKm} km|"></dd>
+            <dt>Teslimat hızı</dt>
+            <dd id="teslimat" th:text="*{teslimatTipi.name() == 'HIZLI'} ? 'Hızlı' : 'Standart'"></dd>
+            <dt>Ücret</dt>
+            <dd id="ucret" th:text="|*{#numbers.formatDecimal(ucret, 1, 'POINT', 2, 'COMMA')} TL|"></dd>
+        </dl>
+
+        <a th:href="@{/}">Ana sayfaya dön</a>
+    </section>
+</main>
+</body>
+</html>
