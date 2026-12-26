@@ -1,0 +1,26 @@
+name: KargoTakip CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Maven Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v7
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Derle, test et ve paketle
+        run: sh ./mvnw --batch-mode --no-transfer-progress verify

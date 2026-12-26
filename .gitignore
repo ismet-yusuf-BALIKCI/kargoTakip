@@ -1,0 +1,24 @@
+# Maven çıktıları
+target/
+
+# IDE ve işletim sistemi dosyaları
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Gizli bilgiler
+.env
+*.key
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Loglar
+*.log
