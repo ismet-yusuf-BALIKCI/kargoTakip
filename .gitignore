@@ -22,3 +22,6 @@ __pycache__/
 
 # Loglar
 *.log
+
+# AI Agent raporu
+ai-agent-raporu.md
