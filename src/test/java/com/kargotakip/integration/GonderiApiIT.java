@@ -1,21 +1,26 @@
 package com.kargotakip.integration;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.handler;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.kargotakip.controller.GonderiApiController;
 import com.kargotakip.model.Gonderi;
 import com.kargotakip.model.GonderiDurumu;
 import com.kargotakip.repository.GonderiRepository;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -136,5 +141,89 @@ class GonderiApiIT {
                 .andExpect(jsonPath("$.mesaj").exists());
 
         assertEquals(onceki, repository.count());
+    }
+
+    @DisplayName("GR-01/GR-02 API geçersiz ağırlığı reddeder ve kayıt oluşmaz")
+    @ParameterizedTest(name = "ağırlık = {0}")
+    @CsvSource({
+            "0,     büyük olmalıdır",
+            "-1,    büyük olmalıdır",
+            "30.01, aşamaz"
+    })
+    void gecersizAgirlik(String agirlik, String mesaj) throws Exception {
+        long onceki = repository.count();
+
+        olustur("{\"agirlikKg\": " + agirlik + ", \"mesafeKm\": 100, \"teslimatTipi\": \"STANDART\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mesaj", containsString(mesaj)));
+
+        assertEquals(onceki, repository.count());
+    }
+
+    @DisplayName("GR-12 API geçersiz durum değerini reddeder ve durum değişmez")
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "{\"durum\": \"DURUM_YOK\"}",
+            "{\"durum\": \"\"}",
+            "{\"durum\": null}",
+            "{}"
+    })
+    void gecersizDurumDegeri(String json) throws Exception {
+        String kod = yeniGonderi();
+
+        mockMvc.perform(patch("/api/gonderiler/{kod}/durum", kod)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mesaj").exists());
+
+        assertEquals(GonderiDurumu.HAZIRLANIYOR,
+                repository.findByTakipKodu(kod).orElseThrow().getDurum());
+    }
+
+    @DisplayName("GR-15 Yalnızca boşluktan oluşan takip kodu 404 döndürür")
+    @ParameterizedTest(name = "kod = [{0}]")
+    @ValueSource(strings = {" ", "   "})
+    void boslukTakipKodu(String kod) throws Exception {
+        mockMvc.perform(get("/api/gonderiler/{kod}", kod))
+                .andExpect(handler().handlerType(GonderiApiController.class))
+                .andExpect(handler().methodName("sorgula"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.mesaj").value("Gönderi bulunamadı: "));
+    }
+
+    @DisplayName("GR-16 API 3 ondalıklı mesafeyi reddeder ve kayıt oluşmaz")
+    @ParameterizedTest(name = "mesafe = {0}")
+    @ValueSource(strings = {"100.001", "0.501"})
+    void ucOndalikliMesafe(String mesafe) throws Exception {
+        long onceki = repository.count();
+
+        olustur("{\"agirlikKg\": 1, \"mesafeKm\": " + mesafe + ", \"teslimatTipi\": \"STANDART\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mesaj", containsString("2 ondalık")));
+
+        assertEquals(onceki, repository.count());
+    }
+
+    @DisplayName("GR-05/GR-16 API en çok 2 ondalıklı pozitif mesafeyi kabul eder")
+    @ParameterizedTest(name = "mesafe = {0} km, ücret = {1} TL")
+    @CsvSource({
+            "0.5,    55.05",
+            "1,      55.10",
+            "100.01, 65.00"
+    })
+    void gecerliMesafe(String mesafe, String ucret) throws Exception {
+        long onceki = repository.count();
+
+        String yanit = olustur(
+                "{\"agirlikKg\": 1, \"mesafeKm\": " + mesafe + ", \"teslimatTipi\": \"STANDART\"}")
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        String kod = JsonPath.read(yanit, "$.takipKodu");
+        Gonderi kayit = repository.findByTakipKodu(kod).orElseThrow();
+        assertEquals(ucret, kayit.getUcret().toPlainString());
+        assertEquals(0, kayit.getMesafeKm().compareTo(new BigDecimal(mesafe)));
+        assertEquals(onceki + 1, repository.count());
     }
 }

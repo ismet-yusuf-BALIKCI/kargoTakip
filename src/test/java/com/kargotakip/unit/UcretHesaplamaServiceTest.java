@@ -68,4 +68,25 @@ class UcretHesaplamaServiceTest {
         assertThrows(GecersizGonderiBilgisiException.class,
                 () -> servis.hesapla(BigDecimal.ONE, BigDecimal.TEN, null));
     }
+
+    @DisplayName("GR-05 Pozitif mesafe kabul edilir")
+    @ParameterizedTest(name = "mesafe = {0} km, ücret = {1} TL")
+    @CsvSource({
+            "0.5, 55.05",
+            "1,   55.10"
+    })
+    void pozitifMesafe(BigDecimal km, BigDecimal beklenen) {
+        assertEquals(beklenen, servis.hesapla(BigDecimal.ONE, km, TeslimatTipi.STANDART));
+    }
+
+    @DisplayName("GR-04/GR-06 Ağır tarifede hızlı teslimat ücreti doğru hesaplanır")
+    @ParameterizedTest(name = "{0} kg, 100 km, HIZLI = {1} TL")
+    @CsvSource({
+            "10.01, 243.85",
+            "11,    253.75",
+            "30,    443.75"
+    })
+    void agirHizliTeslimat(BigDecimal kg, BigDecimal beklenen) {
+        assertEquals(beklenen, servis.hesapla(kg, new BigDecimal("100"), TeslimatTipi.HIZLI));
+    }
 }
